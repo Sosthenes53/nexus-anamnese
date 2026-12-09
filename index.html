@@ -2047,7 +2047,29 @@
     return result;
   }
 
+  // Rótulos dos campos obrigatórios que ficaram em branco na última
+  // validação. Usado para dizer ao paciente QUAL campo falta.
+  var _camposFaltando = [];
+
+  function _rotuloDoCampo(field, controle) {
+    try {
+      const label = field.querySelector('.field-label');
+      if (label) {
+        const copia = label.cloneNode(true);
+        copia.querySelectorAll('.field-required, .field-hint').forEach(n => n.remove());
+        const texto = (copia.textContent || '').replace(/\s+/g, ' ').replace(/[:*]+\s*$/, '').trim();
+        if (texto) return texto;
+      }
+    } catch (e) {}
+    try {
+      if (controle && controle.name) return controle.name;
+    } catch (e) {}
+    return 'campo obrigatório';
+  }
+
   function _doValidateSection(sectionIndex) {
+    _camposFaltando = [];
+
     const section = document.querySelector(`.section[data-section="${sectionIndex}"]`);
     if (!section) return true;
 
@@ -2087,6 +2109,7 @@
           const focusEl = radioOrCheckbox[0];
           setFieldError(field, 'Selecione uma opção.', !firstInvalid ? focusEl : null);
           firstInvalid = firstInvalid || focusEl;
+          _camposFaltando.push(_rotuloDoCampo(field, focusEl));
         }
         return;
       }
@@ -2097,8 +2120,12 @@
       if (!value) {
         setFieldError(field, 'Preencha este campo.', !firstInvalid ? primaryControl : null);
         firstInvalid = firstInvalid || primaryControl;
+        _camposFaltando.push(_rotuloDoCampo(field, primaryControl));
       }
     });
+
+    // Remove rótulos repetidos, preservando a ordem da tela
+    _camposFaltando = _camposFaltando.filter((r, i) => _camposFaltando.indexOf(r) === i);
 
     if (firstInvalid) {
       const targetField = firstInvalid.closest('.field') || firstInvalid;
@@ -2160,7 +2187,11 @@
   }
 
   function nextSection() {
-    if (!validateSection(currentSection)) return;
+    if (!validateSection(currentSection)) {
+      _avisarCamposFaltando();
+      return;
+    }
+    _mostrarAviso('');
     if (currentSection < totalSections - 1) {
       currentSection++;
       showSection(currentSection);
@@ -2169,6 +2200,7 @@
   }
 
   function prevSection() {
+    _mostrarAviso('');
     if (currentSection > 0) {
       currentSection--;
       showSection(currentSection);
@@ -2299,73 +2331,231 @@
     return { fallback: true };
   }
 
-  async function submitForm(event) {
-  event?.preventDefault?.();
-  if (isSubmitting) return;
-  if (!validateSection(currentSection)) return;
-  isSubmitting = true;
-  setSubmitState(true);
-  clearSubmitFeedback();
-  const data = collectData();
+  // ── Avisos na tela ──────────────────────────────────────────────────
+  // Regra: nenhuma falha é silenciosa. O aviso sempre aparece na seção
+  // que o paciente está vendo, nunca numa seção escondida.
 
-  // Salva backup no localStorage antes de enviar
-  const BACKUP_KEY = 'nexus_pending_submission';
-  try { localStorage.setItem(BACKUP_KEY, JSON.stringify({data, ts: Date.now()})); } catch(e) {}
+  function _caixaDeAviso() {
+    let caixa = document.getElementById('nexusAviso');
+    if (!caixa) {
+      caixa = document.createElement('div');
+      caixa.id = 'nexusAviso';
+      caixa.setAttribute('role', 'alert');
+      caixa.setAttribute('aria-live', 'assertive');
+    }
 
-  const MAX_TENTATIVAS = 3;
-  let tentativa = 0;
-  let sucesso = false;
-  let ultimoErro = '';
+    // Reposiciona a caixa junto da seção visível no momento
+    const secaoAtiva = document.querySelector('.section.active');
+    const botao = getSubmitButton();
+    const nav = (secaoAtiva && secaoAtiva.querySelector('.nav')) ||
+                (botao && botao.closest ? botao.closest('.nav') : null);
 
-  while (tentativa < MAX_TENTATIVAS && !sucesso) {
-    tentativa++;
+    if (nav && nav.parentNode) {
+      nav.insertAdjacentElement('afterend', caixa);
+    } else if (secaoAtiva) {
+      secaoAtiva.appendChild(caixa);
+    } else if (!caixa.parentNode) {
+      (document.querySelector('.container') || document.body).appendChild(caixa);
+    }
+    return caixa;
+  }
+
+  function _mostrarAviso(mensagem, tipo) {
+    if (!mensagem) {
+      try { clearSubmitFeedback(); } catch (e) {}
+      try {
+        const antiga = document.getElementById('nexusAviso');
+        if (antiga) antiga.style.display = 'none';
+      } catch (e) {}
+      return;
+    }
+
+    let exibido = false;
     try {
-      const resp = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify(data),
-        signal: AbortSignal.timeout(25000)
-      });
-      if (resp.ok) {
-        let json = {};
-        try { json = await resp.json(); } catch(e) {}
-        if (json.success !== false) {
-          sucesso = true;
-        } else {
-          ultimoErro = json.error || 'Servidor retornou erro';
-        }
-      } else {
-        ultimoErro = 'HTTP ' + resp.status;
+      const caixa = _caixaDeAviso();
+      const base = 'display:block;margin:0.9rem 0 0;padding:0.8rem 0.95rem;border-radius:10px;' +
+                   'font-size:0.88rem;line-height:1.45;';
+      caixa.style.cssText = base + (tipo === 'success'
+        ? 'background:rgba(26,122,110,0.08);border:1px solid rgba(26,122,110,0.25);color:#1a7a6e;'
+        : 'background:rgba(192,57,43,0.07);border:1px solid rgba(192,57,43,0.22);color:#b03a2e;');
+      caixa.textContent = mensagem;
+      exibido = !!caixa.parentNode;
+      if (exibido && caixa.scrollIntoView) {
+        try { caixa.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
       }
-    } catch (err) {
-      ultimoErro = err.name === 'TimeoutError' ? 'Tempo esgotado' : err.message;
-      if (tentativa < MAX_TENTATIVAS) await new Promise(r => setTimeout(r, 2000));
+    } catch (e) {
+      exibido = false;
+    }
+
+    // Último recurso: nunca falhar em silêncio
+    if (!exibido) {
+      try { alert(mensagem); } catch (e) {}
     }
   }
 
-  isSubmitting = false;
-  setSubmitState(false);
-
-  if (sucesso) {
-    try { localStorage.removeItem(BACKUP_KEY); } catch(e) {}
-    localStorage.removeItem(STORAGE_KEY);
-    const activeEl = document.querySelector('.section.active');
-    if (activeEl) activeEl.classList.remove('active');
-    const successScreen = document.getElementById('successScreen');
-    if (successScreen) {
-      successScreen.classList.add('show');
-      successScreen.style.animation = 'none';
-      successScreen.style.opacity = '1';
+  function _avisarCamposFaltando() {
+    let lista = [];
+    try {
+      if (typeof _camposFaltando !== 'undefined' && _camposFaltando && _camposFaltando.length) {
+        lista = _camposFaltando.slice();
+      }
+    } catch (e) {
+      lista = [];
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  } else {
-    showSubmitFeedback(
-      '⚠️ Não conseguimos enviar sua anamnese (tentativas: ' + tentativa + '). Erro: ' + ultimoErro +
-      '. Seus dados foram salvos localmente. Tente novamente ou ligue: (83) 9 9858-5691',
-      'error'
+
+    if (!lista.length) {
+      _mostrarAviso('Ainda há campos obrigatórios em branco nesta etapa. ' +
+        'Eles estão marcados em vermelho aqui na tela. Preencha e tente de novo.');
+      return;
+    }
+
+    const total = lista.length;
+    const mostrados = lista.slice(0, 6);
+    const resto = total - mostrados.length;
+
+    if (total === 1) {
+      _mostrarAviso('Falta responder: ' + mostrados[0] +
+        '. O campo está marcado em vermelho na tela. Preencha e tente de novo.');
+    } else {
+      _mostrarAviso('Faltam ' + total + ' respostas obrigatórias: ' + mostrados.join('; ') +
+        (resto > 0 ? ' e mais ' + resto : '') +
+        '. Os campos estão marcados em vermelho na tela. Preencha e tente de novo.');
+    }
+  }
+
+  // ── Envio ───────────────────────────────────────────────────────────
+  // fetch com tempo limite por AbortController: funciona também em
+  // navegadores antigos, onde AbortSignal.timeout não existe.
+  function _postarComLimite(url, corpo, limiteMs) {
+    let controller = null;
+    let relogio = null;
+    try {
+      controller = new AbortController();
+      relogio = setTimeout(function () {
+        try { controller.abort(); } catch (e) {}
+      }, limiteMs);
+    } catch (e) {
+      controller = null;
+      relogio = null;
+    }
+
+    const opcoes = {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: corpo
+    };
+    if (controller) opcoes.signal = controller.signal;
+
+    return Promise.resolve(fetch(url, opcoes)).then(
+      function (resp) { if (relogio) clearTimeout(relogio); return resp; },
+      function (erro) { if (relogio) clearTimeout(relogio); throw erro; }
     );
   }
-}
+
+  async function submitForm(event) {
+    try { event?.preventDefault?.(); } catch (e) {}
+    if (isSubmitting) return;
+
+    isSubmitting = true;
+
+    try {
+      _mostrarAviso('');
+
+      if (!validateSection(currentSection)) {
+        _avisarCamposFaltando();
+        return;
+      }
+
+      setSubmitState(true);
+
+      const data = collectData();
+      const corpo = JSON.stringify(data);
+
+      // Backup no aparelho antes de enviar
+      const BACKUP_KEY = 'nexus_pending_submission';
+      try { localStorage.setItem(BACKUP_KEY, JSON.stringify({ data: data, ts: Date.now() })); } catch (e) {}
+
+      const MAX_TENTATIVAS = 3;
+      let tentativa = 0;
+      let sucesso = false;
+      let ultimoErro = '';
+
+      while (tentativa < MAX_TENTATIVAS && !sucesso) {
+        tentativa++;
+        let repetir = true;
+        try {
+          const resp = await _postarComLimite(SCRIPT_URL, corpo, 25000);
+          if (resp.ok) {
+            let json = {};
+            try { json = await resp.json(); } catch (e) {}
+            if (json.success !== false) {
+              sucesso = true;
+            } else {
+              // O servidor recebeu e respondeu: repetir só duplicaria o cadastro
+              ultimoErro = json.error || 'Servidor retornou erro';
+              repetir = false;
+            }
+          } else {
+            ultimoErro = 'HTTP ' + resp.status;
+            // 4xx é resposta definitiva; 5xx e 429 podem ser passageiros
+            repetir = (resp.status >= 500 || resp.status === 429);
+          }
+        } catch (err) {
+          const nome = err && err.name ? err.name : '';
+          ultimoErro = (nome === 'TimeoutError' || nome === 'AbortError')
+            ? 'Tempo esgotado'
+            : ((err && err.message) ? err.message : 'Falha de conexão');
+        }
+        if (!sucesso && !repetir) break;
+        if (!sucesso && tentativa < MAX_TENTATIVAS) {
+          await new Promise(r => setTimeout(r, 2000));
+        }
+      }
+
+      if (!sucesso) {
+        _mostrarAviso('Não conseguimos enviar sua anamnese (tentativas: ' + tentativa + '). ' +
+          'Motivo: ' + ultimoErro + '. Seus dados ficaram salvos neste aparelho. ' +
+          'Confira a internet e toque em Enviar novamente, ou fale com a clínica: (83) 9 9858-5691');
+        return;
+      }
+
+      // ── Enviado com sucesso ──
+      try { localStorage.removeItem(BACKUP_KEY); } catch (e) {}
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+
+      let telaOk = false;
+      try {
+        const activeEl = document.querySelector('.section.active');
+        if (activeEl) activeEl.classList.remove('active');
+        const successScreen = document.getElementById('successScreen');
+        if (successScreen) {
+          successScreen.classList.add('show');
+          successScreen.style.animation = 'none';
+          successScreen.style.opacity = '1';
+          telaOk = true;
+        }
+      } catch (e) {
+        telaOk = false;
+      }
+
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+
+      if (telaOk) {
+        _mostrarAviso('');
+      } else {
+        // Mesmo se a tela de conclusão falhar, o paciente recebe a confirmação
+        _mostrarAviso('Anamnese enviada com sucesso. Você receberá o retorno por e-mail. ' +
+          'Já pode fechar esta página.', 'success');
+      }
+    } catch (err) {
+      _mostrarAviso('Ocorreu um erro inesperado ao enviar (' +
+        ((err && err.message) ? err.message : 'motivo não identificado') + '). ' +
+        'Seus dados ficaram salvos neste aparelho. Toque em Enviar novamente ou fale com a clínica: (83) 9 9858-5691');
+    } finally {
+      isSubmitting = false;
+      try { setSubmitState(false); } catch (e) {}
+    }
+  }
 
   // ── Organização dos listeners ──
   function bindNavigationEvents() {
