@@ -531,6 +531,19 @@
     .welcome-symbol { max-width: 155px; }
   }
 
+
+    .consent-box {
+      background: var(--cream2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 10px;
+    }
+    .consent-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
 </style>
 </head>
 <body>
@@ -1771,6 +1784,17 @@
   <div class="field">
     <label class="field-label">Há algo mais que você gostaria que soubéssemos antes da consulta?</label>
     <textarea name="observacoes_finais" placeholder="Fique à vontade para escrever qualquer coisa que considere importante..."></textarea>
+  </div>
+
+  <div class="field consent-box">
+    <label class="field-label">Autorização para uso dos seus dados <span class="field-required">*</span></label>
+    <p class="consent-text">Os dados que você preencheu aqui, incluindo informações de saúde, são usados pela NEXUS CLIN apenas para o seu atendimento: avaliar o seu caso, montar a sua solicitação de exames e acompanhar o seu tratamento.</p>
+    <p class="consent-text">Quem tem acesso: Sosthenes dos Santos Alves (COREN-PB 568176) e a equipe clínica da NEXUS CLIN envolvida no seu cuidado.</p>
+    <p class="consent-text">Por quanto tempo: as suas respostas ficam guardadas por 24 meses e depois são apagadas.</p>
+    <p class="consent-text">Você pode pedir para ver, corrigir ou apagar os seus dados a qualquer momento pelo WhatsApp (83) 9 9858-5691.</p>
+    <div class="options">
+      <label class="opt"><input type="checkbox" name="consentimento_lgpd" value="Autorizo"><span class="opt-text">Li e autorizo a NEXUS CLIN a coletar e usar os meus dados de saúde para o meu atendimento, nos termos acima.</span></label>
+    </div>
   </div>
 
   <div class="nav">
