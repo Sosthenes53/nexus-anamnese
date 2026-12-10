@@ -791,74 +791,6 @@ function testeDoPost() {
 // ═══════════════════════════════════════════════════════
 // DIAGNÓSTICO — testarVariacoesFeegow
 // ═══════════════════════════════════════════════════════
-function testarVariacoesFeegow() {
-
-  var urlBase    = 'https://api.feegow.com/v1/api';
-  var headers = {
-    'x-access-token': FEEGOW_TOKEN,
-    'Content-Type': 'application/json'
-  };
-
-  function testar(label, method, path, payload) {
-    try {
-      var opts = {
-        method: method,
-        headers: headers,
-        muteHttpExceptions: true
-      };
-      if (payload) opts.payload = JSON.stringify(payload);
-      var resp = _fetchLog(urlBase + path, opts);
-      var code = resp.getResponseCode();
-      var body = resp.getContentText().substring(0, 500);
-      var respHeaders = resp.getHeaders();
-      Logger.log(label + ' [' + code + ']: ' + body);
-      // Log headers relevantes se houver erro
-      if (code !== 200 && code !== 201) {
-        var headerStr = JSON.stringify(respHeaders).substring(0, 300);
-        Logger.log(label + ' HEADERS: ' + headerStr);
-      }
-    } catch(e) {
-      Logger.log(label + ' EXCEPTION: ' + e.message);
-    }
-  }
-
-  // T1 — GET lista de pacientes (valida token)
-  testar('T1 GET /pacientes', 'GET', '/pacientes', null);
-
-  // T2 — GET endpoint alternativo
-  testar('T2 GET /paciente', 'GET', '/paciente', null);
-
-  // T3 — POST com URL plural (endpoint padrão)
-  testar('T3 POST /pacientes/novo-paciente minimo', 'POST', '/pacientes/novo-paciente', {
-    nome: 'Teste API Nexus', email: 'nexusclinpb@gmail.com', sexo: 'M'
-  });
-
-  // T4 — POST com URL singular (endpoint alternativo)
-  testar('T4 POST /paciente/novo-paciente minimo', 'POST', '/paciente/novo-paciente', {
-    nome: 'Teste API Nexus', email: 'nexusclinpb@gmail.com', sexo: 'M'
-  });
-
-  // T5 — POST com campo 'celular' vazio (pode ser obrigatorio)
-  testar('T5 POST sem celular/nascimento', 'POST', '/pacientes/novo-paciente', {
-    nome: 'Teste API Nexus',
-    email: 'nexusclinpb@gmail.com',
-    sexo: 'M',
-    cpf: '12345678900'
-  });
-
-  // T6 — POST com campos no formato documentado Feegow
-  // Usando nomes alternativos: 'dt_nascimento', 'telefone'
-  testar('T6 POST campos alternativos (dt_nascimento/telefone)', 'POST', '/pacientes/novo-paciente', {
-    nome:           'Teste API Nexus',
-    email:          'nexusclinpb@gmail.com',
-    sexo:           'M',
-    dt_nascimento:  '20/01/1969',
-    telefone:       '83996292997',
-    cpf:            '00775960489'
-  });
-
-  Logger.log('=== DIAGNOSTICO 3 CONCLUIDO ===');
-}
 
 // ============================================================
 // FUNÇÃO AUXILIAR — uploadAssinatura
@@ -887,67 +819,8 @@ function uploadAssinatura() {
   return fileId;
 }
 
-function testarCadastroFeegow() {
-  // Testar /patient/create agora que permissoes foram habilitadas
-  Logger.log('[TEST /patient/create] Iniciando...');
-  var payload1 = {
-    nome_completo: 'Paciente Teste Claude',
-    data_nascimento: '1990-06-15',
-    genero: 'F',
-    celular1: '11999998888',
-    email1: 'teste.claude@nexusclin.com',
-    cep: '01310100',
-    endereco: 'Avenida Paulista, 1000',
-    cidade: 'Sao Paulo',
-    estado: 'SP',
-    sem_cpf: true
-  };
-  Logger.log('[TEST /patient/create] Payload: ' + JSON.stringify(payload1));
-  var resp1 = _fetchLog('https://api.feegow.com/v1/api/patient/create', {
-    method: 'POST',
-    headers: { 'x-access-token': FEEGOW_TOKEN, 'Content-Type': 'application/json' },
-    payload: JSON.stringify(payload1),
-    muteHttpExceptions: true,
-    timeout: 15000
-  });
-  Logger.log('[TEST /patient/create] Status ' + resp1.getResponseCode() + ': ' + resp1.getContentText().substring(0, 500));
-  
-  // Testar /pacientes/novo-paciente tambem
-  Logger.log('[TEST /pacientes/novo-paciente] Iniciando...');
-  var payload2 = {
-    nome: 'Paciente Teste Claude 2',
-    nascimento: '1990-06-15',
-    sexo: 'F',
-    celular: '11999998888',
-    email: 'teste.claude@nexusclin.com',
-    sem_cpf: true
-  };
-  var resp2 = _fetchLog('https://api.feegow.com/v1/api/pacientes/novo-paciente', {
-    method: 'POST',
-    headers: { 'x-access-token': FEEGOW_TOKEN, 'Content-Type': 'application/json' },
-    payload: JSON.stringify(payload2),
-    muteHttpExceptions: true,
-    timeout: 15000
-  });
-  Logger.log('[TEST /pacientes/novo-paciente] Status ' + resp2.getResponseCode() + ': ' + resp2.getContentText().substring(0, 500));
-}
 
 // === TESTE FEEGOW ===
-function testarFeegow() {
-  var dadosTeste = {
-    nome: 'Teste NEXUS',
-      cpf: '222.333.444-55',
-            data_nascimento: '1990-01-15',    celular: '(83) 9 9999-9999',
-    email: 'teste@nexusclin.com',
-    sexo: 'Masculino',
-    cep: '58000-000',
-    endereco: 'Rua Teste',
-    cidade: 'Livramento',
-      estado: ''  };
-  Logger.log('Dados de teste: ' + JSON.stringify(dadosTeste));
-  var resultado = _cadastrarComCacheLocal(dadosTeste);
-  Logger.log('Resultado: ' + resultado);
-}
 
 function testarConexaoFeegow() {
   var url = 'https://api.feegow.com/v1/api/patient/list?limit=1';
@@ -961,15 +834,6 @@ function testarConexaoFeegow() {
                       }
 
 
-function testarBuscaCPF() {
-  var resp = _fetchLog('https://api.feegow.com/v1/api/patient/list?cpf=11144477735', {
-      method: 'GET',
-          headers: { 'x-access-token': FEEGOW_TOKEN },
-              muteHttpExceptions: true
-                });
-                  Logger.log('STATUS_BUSCA: ' + resp.getResponseCode());
-                    Logger.log('BODY_BUSCA: ' + resp.getContentText().substring(0, 800));
-                    }
 
                     function testarDeploySimulado() {
                       var d = {
@@ -1287,20 +1151,6 @@ function _reprocessarUm() { _reprocessarFeegow(1); }
 function _reprocessarTodos() { _reprocessarFeegow(50); }
 
 // Reproduz a IA com os dados reais do ultimo envio do formulario.
-function _testarIAUltimaResposta() {
-  var sh = SpreadsheetApp.openById(SHEET_DIAG_ID).getSheetByName("Respostas Completas");
-  var nCol = sh.getLastColumn();
-  var cab = sh.getRange(1, 1, 1, nCol).getValues()[0];
-  var linha = sh.getRange(sh.getLastRow(), 1, 1, nCol).getValues()[0];
-  var d = {};
-  cab.forEach(function (c, i) {
-    if (c && c !== "Data/Hora" && c !== "Feegow_ID") d[c] = linha[i];
-  });
-  Logger.log("CAMPOS RECEBIDOS: " + Object.keys(d).length + " | nome: " + d.nome);
-  var r = _resumoComLog(d);
-  Logger.log("TAMANHO_RESUMO: " + String(r).length);
-  Logger.log("INICIO_RESUMO: " + String(r).slice(0, 250));
-}
 
 // Registra o que o fluxo real recebeu da IA, para enxergar o fallback.
 function _resumoComLog(dados) {
@@ -1332,26 +1182,6 @@ function _comPadrao(d) {
 }
 
 // Reproduz o formato exato que o formulario envia: sem as chaves vazias.
-function _testarIAComoFormulario() {
-  var sh = SpreadsheetApp.openById(SHEET_DIAG_ID).getSheetByName("Respostas Completas");
-  var nCol = sh.getLastColumn();
-  var cab = sh.getRange(1, 1, 1, nCol).getValues()[0];
-  var linha = sh.getRange(sh.getLastRow(), 1, 1, nCol).getValues()[0];
-  var d = {};
-  cab.forEach(function (c, i) {
-    if (!c || c === "Data/Hora" || c === "Feegow_ID") return;
-    var v = linha[i];
-    if (v === "" || v === null) return;
-    d[c] = v;
-  });
-  Logger.log("CAMPOS ENVIADOS: " + Object.keys(d).length + " de " + (nCol - 2));
-
-  var r1 = String(gerarResumoClaude(d));
-  Logger.log("SEM_PADRAO: tamanho=" + r1.length + " generico=" + (r1.indexOf("Estamos muito felizes") !== -1));
-
-  var r2 = String(gerarResumoClaude(_comPadrao(d)));
-  Logger.log("COM_PADRAO: tamanho=" + r2.length + " generico=" + (r2.indexOf("Estamos muito felizes") !== -1));
-}
 
 // ==========================================================
 //  MODO DE TESTE: quando ligado, nenhum e-mail sai.
@@ -1388,42 +1218,6 @@ function _enviarEmail(para, assunto, corpo, opcoes) {
 }
 
 // Roda o fluxo real do formulario com os dados do ultimo envio, sem mandar e-mail.
-function _rodarTesteDoPost() {
-  var ss = SpreadsheetApp.openById(SHEET_DIAG_ID);
-  var sh = ss.getSheetByName("Respostas Completas");
-  var nCol = sh.getLastColumn();
-  var cab = sh.getRange(1, 1, 1, nCol).getValues()[0];
-  var linha = sh.getRange(sh.getLastRow(), 1, 1, nCol).getValues()[0];
-
-  var d = {};
-  cab.forEach(function (c, i) {
-    if (!c || c === "Data/Hora" || c === "Feegow_ID") return;
-    var v = linha[i];
-    if (v === "" || v === null || v === undefined) return;
-    if (v instanceof Date) v = Utilities.formatDate(v, "America/Sao_Paulo", "dd/MM/yyyy");
-    d[c] = String(v);
-  });
-  d.timestamp = Utilities.formatDate(new Date(), "America/Sao_Paulo", "dd/MM/yyyy HH:mm:ss");
-
-  Logger.log("PAYLOAD: " + Object.keys(d).length + " campos | nome=" + d.nome + " | sexo=" + d.sexo);
-
-  var linhasAntes = ss.getSheets()[0].getLastRow();
-  var e = { postData: { contents: JSON.stringify(d), type: "text/plain" }, parameter: {} };
-
-  _MODO_TESTE = true;
-  var saida;
-  try {
-    saida = doPost(e);
-  } catch (err) {
-    Logger.log("DOPOST EXCECAO: " + (err && err.stack ? err.stack : err));
-  } finally {
-    _MODO_TESTE = false;
-  }
-
-  if (saida && saida.getContent) Logger.log("RETORNO: " + saida.getContent().slice(0, 300));
-  Logger.log("LINHA CRIADA NA PLANILHA: " + (ss.getSheets()[0].getLastRow() !== linhasAntes));
-  Logger.log("MODO_TESTE ao final: " + _MODO_TESTE);
-}
 
 // A API devolve blocos; o de raciocinio pode vir antes do texto.
 // Esta funcao garante que o script leia o bloco de texto, e nao o primeiro bloco.
@@ -1432,32 +1226,6 @@ function _soTexto(bloco) {
 }
 
 // Diagnostico somente leitura: compara caminhos de busca no Feegow.
-function _diagBuscaFeegow() {
-  var base = "https://api.feegow.com/v1/api/";
-  var op = { method: "get", muteHttpExceptions: true,
-             headers: { "x-access-token": FEEGOW_TOKEN, "Accept": "application/json" } };
-
-  function g(rotulo, caminho) {
-    try {
-      var r = UrlFetchApp.fetch(base + caminho, op);
-      Logger.log(rotulo + " [" + r.getResponseCode() + "] " + String(r.getContentText()).slice(0, 500));
-    } catch (e) {
-      Logger.log(rotulo + " EXCECAO: " + (e && e.message ? e.message : e));
-    }
-    Utilities.sleep(600);
-  }
-
-  var cpfLimpo = "16492413482";
-  var cpfPont = "164.924.134-82";
-
-  g("1 ficha-133      ", "patient/search?paciente_id=133");
-  g("2 list-cpf-limpo ", "patient/list?cpf=" + cpfLimpo);
-  g("3 list-cpf-cache ", "patient/list?cpf=" + cpfLimpo + "&cache=NONE");
-  g("4 search-pac-cpf ", "patient/search?paciente_cpf=" + cpfLimpo + "&cache=NONE");
-  g("5 list-pontuado  ", "patient/list?cpf=" + encodeURIComponent(cpfPont));
-  g("6 controle-joao  ", "patient/list?cpf=10497287420");
-  g("7 origens        ", "patient/list-sources");
-}
 
 // ==========================================================
 //  AJUSTES 09/12/2026
@@ -1581,24 +1349,6 @@ function _validadeToken() {
 }
 
 // Somente leitura: mostra o campo documentos (onde mora o CPF) de fichas especificas.
-function _diagDocumentos() {
-  var base = "https://api.feegow.com/v1/api/";
-  var op = { method: "get", muteHttpExceptions: true,
-             headers: { "x-access-token": FEEGOW_TOKEN, "Accept": "application/json" } };
-  [131, 133, 138, 141, 145, 166, 170, 172].forEach(function (id) {
-    try {
-      var r = UrlFetchApp.fetch(base + "patient/search?paciente_id=" + id, op);
-      var j = JSON.parse(r.getContentText());
-      var c = j.content || {};
-      Logger.log("ficha " + id + " | nome=" + String(c.nome).slice(0, 28)
-        + " | documento=" + JSON.stringify(c.documento)
-        + " | documentos=" + JSON.stringify(c.documentos));
-    } catch (e) {
-      Logger.log("ficha " + id + " ERRO: " + (e && e.message ? e.message : e));
-    }
-    Utilities.sleep(500);
-  });
-}
 
 // Grava o CPF em ficha que ficou sem ele. Le a ficha de volta para conferir.
 function _backfillCpfFeegow(pacienteId, cpf) {
@@ -1624,9 +1374,7 @@ function _backfillCpfFeegow(pacienteId, cpf) {
     + " | documentos=" + JSON.stringify(c.documentos));
 }
 
-function _backfill172() { _backfillCpfFeegow(172, "03542620416"); }
 
-function _backfill133() { _backfillCpfFeegow(133, "16492413482"); }
 
 // Resposta 200 do Feegow nao prova que o dado foi gravado.
 // Toda criacao de ficha e conferida lendo a ficha de volta.
@@ -1735,37 +1483,6 @@ function _corpoRequisicaoPaciente(primeiro) {
 
 // Testa a criacao do rascunho no Gmail. Nao envia e-mail para ninguem.
 // O rascunho vai endereçado ao proprio Sosthenes.
-function _testarRascunho() {
-  var sh = SpreadsheetApp.openById(SHEET_DIAG_ID).getSheetByName("Respostas Completas");
-  var n = sh.getLastColumn();
-  var cab = sh.getRange(1, 1, 1, n).getValues()[0];
-  var linha = sh.getRange(sh.getLastRow(), 1, 1, n).getValues()[0];
-  var d = {};
-  cab.forEach(function (c, i) {
-    if (!c || c === "Data/Hora" || c === "Feegow_ID") return;
-    var v = linha[i];
-    if (v === "" || v === null) return;
-    if (v instanceof Date) v = Utilities.formatDate(v, "America/Sao_Paulo", "dd/MM/yyyy");
-    d[c] = String(v);
-  });
-
-  var pdf = gerarPDFRequisicao(d);
-  Logger.log("PDF gerado: " + (pdf ? (pdf.getName() + ", " + pdf.getBytes().length + " bytes") : "FALHOU"));
-  if (!pdf) return;
-
-  var rascunho = GmailApp.createDraft(
-    EMAIL_PROFISSIONAL,
-    "[TESTE RASCUNHO] NEXUS CLIN - Sua solicitacao de exames",
-    _corpoRequisicaoPaciente("Maria"),
-    { attachments: [pdf], name: CLINICA }
-  );
-  var msg = rascunho.getMessage();
-  Logger.log("RASCUNHO CRIADO | id=" + rascunho.getId()
-    + " | para=" + msg.getTo()
-    + " | anexos=" + msg.getAttachments().length
-    + " | tamanho do anexo=" + (msg.getAttachments()[0] ? msg.getAttachments()[0].getBytes().length : 0));
-  Logger.log("Apague esse rascunho depois de conferir.");
-}
 
 // Corrige a data de nascimento de uma ficha e confere lendo de volta.
 function _corrigirNascimento(pacienteId, dataBR) {
@@ -1799,35 +1516,9 @@ function _corrigirNascimento163() { _corrigirNascimento(163, "03/11/1999"); }
 
 
 // Lista as origens cadastradas no Feegow (somente leitura).
-function _listarOrigensFeegow() {
-  var resp = UrlFetchApp.fetch('https://api.feegow.com/v1/api/patient/list-sources', {
-    method: 'get',
-    headers: { 'x-access-token': FEEGOW_TOKEN },
-    muteHttpExceptions: true
-  });
-  var txt = resp.getContentText();
-  Logger.log('HTTP ' + resp.getResponseCode());
-  Logger.log(txt.slice(0, 4000));
-  return txt.slice(0, 4000);
-}
 
 
 // Somente leitura: mostra os NOMES dos campos que o Feegow devolve de um paciente.
-function _verCamposDoPaciente() {
-  var resp = UrlFetchApp.fetch('https://api.feegow.com/v1/api/patient/search?paciente_id=163', {
-    method: 'get',
-    headers: { 'x-access-token': FEEGOW_TOKEN },
-    muteHttpExceptions: true
-  });
-  var j = {};
-  try { j = JSON.parse(resp.getContentText()); } catch (e) {}
-  var c = j && j.content ? (Array.isArray(j.content) ? j.content[0] : j.content) : {};
-  var campos = Object.keys(c || {});
-  var comOrigem = campos.filter(function(k){ return /origem|origin|source/i.test(k); });
-  var r = 'HTTP ' + resp.getResponseCode() + ' | campos: ' + campos.join(', ') +          ' || relacionados a origem: ' + (comOrigem.join(', ') || 'NENHUM');
-  Logger.log(r);
-  return r;
-}
 
 
 // ══════════════════════════════════════════════════════════
@@ -1905,77 +1596,15 @@ function _retencaoExecutar() { return _retencao(false); }
 
 
 // Somente leitura: mostra a origem gravada em cada ficha.
-function _verOrigemDosPacientes() {
-  var ids = [173, 163, 133];
-  var saida = [];
-  ids.forEach(function (id) {
-    var resp = UrlFetchApp.fetch('https://api.feegow.com/v1/api/patient/search?paciente_id=' + id, {
-      method: 'get',
-      headers: { 'x-access-token': FEEGOW_TOKEN },
-      muteHttpExceptions: true
-    });
-    var j = {};
-    try { j = JSON.parse(resp.getContentText()); } catch (e) {}
-    var c = j && j.content ? (Array.isArray(j.content) ? j.content[0] : j.content) : {};
-    saida.push(id + ': ' + (c.nome || '?') + ' | origem_id=' + (c.origem_id === undefined ? 'ausente' : c.origem_id));
-  });
-  var r = saida.join('  ||  ');
-  Logger.log(r);
-  return r;
-}
 
 
 // Diagnostico: mostra o resultado da checagem da assinatura.
-function _diagAssinatura() {
-  var r;
-  try { r = _verificarAssinatura(); } catch (e) { r = 'ERRO: ' + e.message; }
-  var tipo = Object.prototype.toString.call(r);
-  var txt = 'retorno=' + tipo + ' | valor=' + (r && r.getBytes ? ('blob ' + r.getBytes().length + ' bytes, ' + r.getContentType()) : String(r));
-  Logger.log(txt);
-  return txt;
-}
 
 
 // Diagnostico: por que a assinatura nao abre.
-function _diagAssinaturaDetalhe() {
-  var r = [];
-  r.push('ASSINATURA_FILE_ID definido: ' + (typeof ASSINATURA_FILE_ID !== 'undefined' && !!ASSINATURA_FILE_ID));
-  r.push('tamanho do id: ' + (typeof ASSINATURA_FILE_ID !== 'undefined' && ASSINATURA_FILE_ID ? String(ASSINATURA_FILE_ID).length : 0));
-  try {
-    var f = DriveApp.getFileById(ASSINATURA_FILE_ID);
-    r.push('abriu: SIM | nome=' + f.getName() + ' | tipo=' + f.getMimeType() + ' | lixeira=' + f.isTrashed() + ' | bytes=' + f.getSize());
-    try { var b = f.getBlob(); r.push('blob: ' + b.getBytes().length + ' bytes'); }
-    catch (e2) { r.push('blob FALHOU: ' + e2.message); }
-  } catch (e) {
-    r.push('abriu: NAO | erro=' + e.message);
-  }
-  var txt = r.join('  ||  ');
-  Logger.log(txt);
-  return txt;
-}
 
 
 // Diagnostico: gera a requisicao em memoria e confere se a imagem entrou.
-function _diagPDFAssinatura() {
-  var dados = {
-    nome: 'Paciente Teste Interno',
-    email: 'teste.interno@exemplo.invalid',
-    sexo: 'Feminino',
-    data_nascimento: '01/01/1990'
-  };
-  var r;
-  try {
-    var pdf = gerarPDFRequisicao(dados);
-    var bytes = (pdf && pdf.getBytes) ? pdf.getBytes().length : -1;
-    var txt = (pdf && pdf.getDataAsString) ? pdf.getDataAsString('ISO-8859-1') : '';
-    var imagens = (txt.match(/\/Subtype\s*\/Image/g) || []).length;
-    r = 'pdf bytes=' + bytes + ' | imagens embutidas=' + imagens;
-  } catch (e) {
-    r = 'ERRO: ' + e.message;
-  }
-  Logger.log(r);
-  return r;
-}
 
 
 // ══════════════════════════════════════════════════════════════════
