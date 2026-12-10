@@ -224,6 +224,16 @@ function _planoDeExames(dados) {
     registrar('Consumo de álcool três vezes por semana ou mais.');
   }
 
+  // Regras da planilha: trocam os exames de cada gatilho que disparou.
+  // Se a planilha estiver com erro ou fora do ar, _regrasAtivas devolve null,
+  // avisa por e-mail e o plano segue com as regras do codigo.
+  var _reg = (typeof _regrasAtivas === 'function') ? _regrasAtivas() : null;
+  if (_reg) {
+    extras = _aplicarRegras(extras, _reg, _resp(d.sexo));
+    var _b = (_resp(d.sexo) === 'Masculino') ? _reg.base.Masculino : _reg.base.Feminino;
+    if (_b && _b.length) { base = _b; }
+  }
+
   var vistos = {};
   base.forEach(function (e) { vistos[e.toLowerCase()] = true; });
   var unicos = [];
@@ -242,7 +252,8 @@ function _planoDeExames(dados) {
   });
   grupos.sort(function (a, b) { return b.peso - a.peso; });
 
-  var vagas = _MAX_ACRESCIMOS;   // teto real: gatilho que nao couber desce para complementar
+  var _teto = (_reg && _reg.teto) ? _reg.teto : _MAX_ACRESCIMOS;
+  var vagas = _teto;   // teto real: gatilho que nao couber desce para complementar
   var dentro = [], rodada = 0;
   while (dentro.length < vagas) {
     var colocou = false;
@@ -263,7 +274,7 @@ function _planoDeExames(dados) {
     essenciais: essenciais, complementares: complementares,
     gatilhos: gatilhos, alertas: alertas,
     totalEssenciais: essenciais.length, totalComplementares: complementares.length,
-    acrescimos: dentro.length, tetoAcrescimos: _MAX_ACRESCIMOS
+    acrescimos: dentro.length, tetoAcrescimos: _teto
   };
 }
 
