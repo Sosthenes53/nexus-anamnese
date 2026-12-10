@@ -1906,7 +1906,9 @@ function _formaValida(texto, primeiroNome) {
   var t = String(texto || '').trim();
   if (t.length < 300) return 'curto demais (' + t.length + ' caracteres)';
   if (t.length > 1400) return 'longo demais (' + t.length + ' caracteres)';
-  if (primeiroNome && t.toLowerCase().indexOf(String(primeiroNome).toLowerCase()) !== 0) {
+  // aceita uma saudacao curta antes do nome: 'Ola, Maria...' continua valendo
+  var _semSaudacao = t.replace(/^(ol[áa]|oi|bom dia|boa tarde|boa noite)[\s,!.:;-]*/i, '');
+  if (primeiroNome && _semSaudacao.toLowerCase().indexOf(String(primeiroNome).toLowerCase()) !== 0) {
     return 'não começa pelo primeiro nome';
   }
   return null;
