@@ -18,49 +18,71 @@ function gerarResumoClaude(dados) {
     var der = _derivados(dados);
     var plano = _planoDeExames(dados);
 
-    var apiBody = {
-      model: 'claude-sonnet-5-5',
-      max_tokens: 2500,
-      system: _systemNexus(),
-      messages: [{ role: 'user', content: _promptNexus(dados, der, plano) }]
-    };
+    var pergunta = _promptNexus(dados, der, plano);
+    var conferido = null;
+    var usadas = 0;
 
-    var options = {
-      method: 'POST',
-      headers: {
-        'x-api-key': ANTHROPIC_KEY,
-        'anthropic-version': '2023-06-01',
-        'Content-Type': 'application/json'
-      },
-      payload: JSON.stringify(apiBody),
-      muteHttpExceptions: true,
-      timeout: 60
-    };
+    // Ate duas tentativas. Se a primeira trombar na trava de termo proibido ou
+    // na forma do texto, a IA e avisada do motivo e reescreve. So depois disso
+    // a paciente recebe o texto generico.
+    for (var tentativa = 1; tentativa <= 2; tentativa++) {
+      usadas = tentativa;
 
-    var response = _fetchLog('https://api.anthropic.com/v1/messages', options);
-    var statusCode = response.getResponseCode();
-    var bodyText = response.getContentText();
-    Logger.log('Claude RESPONSE [' + statusCode + ']: ' + bodyText.substring(0, 400));
+      var apiBody = {
+        model: 'claude-sonnet-5-5',
+        max_tokens: 2500,
+        system: _systemNexus(),
+        messages: [{ role: 'user', content: pergunta }]
+      };
 
-    if (statusCode !== 200) {
-      _diag('RESUMO_FALHOU', dados, 'HTTP ' + statusCode);
-      return FALLBACK;
-    }
+      var options = {
+        method: 'POST',
+        headers: {
+          'x-api-key': ANTHROPIC_KEY,
+          'anthropic-version': '2023-06-01',
+          'Content-Type': 'application/json'
+        },
+        payload: JSON.stringify(apiBody),
+        muteHttpExceptions: true,
+        timeout: 60
+      };
 
-    var j = _extrairJson(bodyText);
-    if (!j || !j.texto_paciente) {
-      _diag('RESUMO_SEM_JSON', dados, 'a resposta nao veio no formato pedido');
-      return FALLBACK;
-    }
+      var response = _fetchLog('https://api.anthropic.com/v1/messages', options);
+      var statusCode = response.getResponseCode();
+      var bodyText = response.getContentText();
+      Logger.log('Claude RESPONSE [' + statusCode + '] tentativa ' + tentativa + ': ' + bodyText.substring(0, 400));
 
-    _ULTIMA_NOTA_CLINICA = String(j.nota_clinica || '');
-    _ULTIMOS_PONTOS = (j.pontos_para_consulta && j.pontos_para_consulta.length)
-      ? j.pontos_para_consulta.slice(0, 6) : [];
+      if (statusCode !== 200) {
+        _diag('RESUMO_FALHOU', dados, 'HTTP ' + statusCode + ' | tentativa ' + tentativa);
+        return FALLBACK;
+      }
 
-    var conferido = _conferirTextoPaciente(j.texto_paciente, primeiroNome);
-    if (!conferido.ok) {
+      var j = _extrairJson(bodyText);
+      if (!j || !j.texto_paciente) {
+        _diag('RESUMO_SEM_JSON', dados, 'a resposta nao veio no formato pedido | tentativa ' + tentativa);
+        return FALLBACK;
+      }
+
+      _ULTIMA_NOTA_CLINICA = String(j.nota_clinica || '');
+      _ULTIMOS_PONTOS = (j.pontos_para_consulta && j.pontos_para_consulta.length)
+        ? j.pontos_para_consulta.slice(0, 6) : [];
+
+      conferido = _conferirTextoPaciente(j.texto_paciente, primeiroNome);
+      if (conferido.ok) { break; }
+
+      if (tentativa === 1) {
+        _diag('RESUMO_RETENTATIVA', dados,
+          conferido.motivo + ' | inicio: ' + String(j.texto_paciente).substring(0, 120));
+        pergunta = _promptNexus(dados, der, plano)
+          + '\n\nATENCAO: a sua resposta anterior foi recusada pela conferencia automatica da clinica.'
+          + '\nMotivo: ' + conferido.motivo + '.'
+          + '\nReescreva o campo texto_paciente sem essa expressao e sem nenhuma equivalente,'
+          + ' mantendo exatamente o mesmo formato JSON e as mesmas regras do pedido acima.';
+        continue;
+      }
+
       _diag('RESUMO_BLOQUEADO', dados,
-        conferido.motivo + ' | inicio: ' + String(j.texto_paciente).substring(0, 120));
+        'duas tentativas | ' + conferido.motivo + ' | inicio: ' + String(j.texto_paciente).substring(0, 120));
       return FALLBACK;
     }
 
@@ -69,6 +91,7 @@ function gerarResumoClaude(dados) {
       ' | gatilhos=' + plano.gatilhos.length +
       ' | exames=' + plano.totalEssenciais +
       ' | prompt=' + _PROMPT_VERSAO +
+      ' | tentativas=' + usadas +
       ' | inicio=' + conferido.texto.substring(0, 150));
 
     return conferido.texto;
