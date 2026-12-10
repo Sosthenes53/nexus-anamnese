@@ -994,7 +994,17 @@
     </div>
   </div>
 
-  <div class="nav">
+    <div class="field">
+    <label class="field-label">Quanto tempo de sol você pega por semana, sem protetor e em horário de sol forte?</label>
+    <div class="options">
+      <label class="opt"><input type="radio" name="exposicao_sol" value="Quase nada"><span class="opt-text">Quase nada</span></label>
+      <label class="opt"><input type="radio" name="exposicao_sol" value="Menos de 30 minutos por semana"><span class="opt-text">Menos de 30 minutos por semana</span></label>
+      <label class="opt"><input type="radio" name="exposicao_sol" value="De 30 minutos a 2 horas por semana"><span class="opt-text">De 30 minutos a 2 horas por semana</span></label>
+      <label class="opt"><input type="radio" name="exposicao_sol" value="Mais de 2 horas por semana"><span class="opt-text">Mais de 2 horas por semana</span></label>
+    </div>
+  </div>
+
+<div class="nav">
     <button type="button" class="btn btn-prev">← Voltar</button>
     <button type="button" class="btn btn-next">Continuar →</button>
   </div>
@@ -1009,6 +1019,21 @@
     <div class="section-title">Como você se alimenta</div>
     <div class="section-desc">A alimentação é a base de tudo. Queremos entender seus hábitos sem julgamento.</div>
   </div>
+  <div class="field">
+    <label class="field-label">Você segue algum desses tipos de alimentação?</label>
+    <span class="field-hint">Pode marcar mais de uma</span>
+    <div class="options grid-2">
+      <label class="opt"><input type="checkbox" name="restricao_alimentar" value="Nenhuma restrição alimentar"><span class="opt-text">Nenhuma restrição</span></label>
+      <label class="opt"><input type="checkbox" name="restricao_alimentar" value="Vegetariana"><span class="opt-text">Vegetariana</span></label>
+      <label class="opt"><input type="checkbox" name="restricao_alimentar" value="Vegana"><span class="opt-text">Vegana</span></label>
+      <label class="opt"><input type="checkbox" name="restricao_alimentar" value="Sem lactose"><span class="opt-text">Sem lactose</span></label>
+      <label class="opt"><input type="checkbox" name="restricao_alimentar" value="Sem glúten"><span class="opt-text">Sem glúten</span></label>
+      <label class="opt"><input type="checkbox" name="restricao_alimentar" value="Low carb ou cetogênica"><span class="opt-text">Low carb ou cetogênica</span></label>
+      <label class="opt"><input type="checkbox" name="restricao_alimentar" value="Jejum intermitente"><span class="opt-text">Jejum intermitente</span></label>
+    </div>
+    <input type="text" name="restricao_alimentar_outra" placeholder="Outra? Escreva aqui" style="margin-top:0.75rem">
+  </div>
+
 
   <div class="field">
     <label class="field-label">Quantas refeições você faz por dia?</label>
@@ -1451,7 +1476,64 @@
     </div>
   </div>
 
-  <div class="nav">
+    <div class="field">
+    <label class="field-label">Você já fez alguma cirurgia?</label>
+    <span class="field-hint">Pode marcar mais de uma</span>
+    <div class="options grid-2">
+      <label class="opt"><input type="checkbox" name="cirurgias" value="Cirurgia bariátrica tipo bypass"><span class="opt-text">Cirurgia bariátrica tipo bypass</span></label>
+      <label class="opt"><input type="checkbox" name="cirurgias" value="Cirurgia bariátrica tipo sleeve"><span class="opt-text">Cirurgia bariátrica tipo sleeve</span></label>
+      <label class="opt"><input type="checkbox" name="cirurgias" value="Retirada da vesícula"><span class="opt-text">Retirada da vesícula</span></label>
+      <label class="opt"><input type="checkbox" name="cirurgias" value="Retirada da tireoide"><span class="opt-text">Retirada da tireoide</span></label>
+      <label class="opt"><input type="checkbox" name="cirurgias" value="Retirada do útero"><span class="opt-text">Retirada do útero</span></label>
+      <label class="opt"><input type="checkbox" name="cirurgias" value="Retirada de ovário"><span class="opt-text">Retirada de ovário</span></label>
+      <label class="opt"><input type="checkbox" name="cirurgias" value="Cirurgia no intestino"><span class="opt-text">Cirurgia no intestino</span></label>
+      <label class="opt"><input type="checkbox" name="cirurgias" value="Laqueadura ou vasectomia"><span class="opt-text">Laqueadura ou vasectomia</span></label>
+      <label class="opt"><input type="checkbox" name="cirurgias" value="Outra cirurgia abdominal"><span class="opt-text">Outra cirurgia abdominal</span></label>
+      <label class="opt"><input type="checkbox" name="cirurgias" value="Outra cirurgia"><span class="opt-text">Outra cirurgia</span></label>
+      <label class="opt"><input type="checkbox" name="cirurgias" value="Nenhuma, nunca fez cirurgia"><span class="opt-text">Nunca fiz cirurgia</span></label>
+    </div>
+    <div class="cond-block" id="bloco_cirurgia_detalhes" style="margin-top:0.75rem">
+      <input type="text" name="cirurgias_ano" placeholder="Em que ano foi? Se foi mais de uma, conte aqui">
+      <label class="field-label" style="margin-top:0.75rem">Teve alguma complicação depois?</label>
+      <div class="options">
+      <label class="opt"><input type="radio" name="cirurgias_complicacao" value="Não"><span class="opt-text">Não</span></label>
+      <label class="opt"><input type="radio" name="cirurgias_complicacao" value="Sim"><span class="opt-text">Sim</span></label>
+      </div>
+      <div class="cond-block" id="cirurgia_complicacao_detalhe" style="margin-top:0.75rem">
+        <input type="text" name="cirurgias_complicacao_info" placeholder="Qual complicação?">
+      </div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="field-label">Você ficou internado(a) nos últimos 2 anos?</label>
+    <div class="options">
+      <label class="opt"><input type="radio" name="internacao" value="Não"><span class="opt-text">Não</span></label>
+      <label class="opt"><input type="radio" name="internacao" value="Sim"><span class="opt-text">Sim</span></label>
+    </div>
+    <div class="cond-block" id="internacao_detalhes" style="margin-top:0.75rem">
+      <input type="text" name="internacao_motivo" placeholder="Por qual motivo?">
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="field-label">Alguém da sua família de sangue tem ou teve alguma dessas condições?</label>
+    <span class="field-hint">Pode marcar mais de uma. Vale pai, mãe, irmãos e avós</span>
+    <div class="options grid-2">
+      <label class="opt"><input type="checkbox" name="historico_familiar" value="Diabetes"><span class="opt-text">Diabetes</span></label>
+      <label class="opt"><input type="checkbox" name="historico_familiar" value="Pressão alta"><span class="opt-text">Pressão alta</span></label>
+      <label class="opt"><input type="checkbox" name="historico_familiar" value="Problema de tireoide"><span class="opt-text">Problema de tireoide</span></label>
+      <label class="opt"><input type="checkbox" name="historico_familiar" value="Obesidade"><span class="opt-text">Obesidade</span></label>
+      <label class="opt"><input type="checkbox" name="historico_familiar" value="Doença autoimune"><span class="opt-text">Doença autoimune</span></label>
+      <label class="opt"><input type="checkbox" name="historico_familiar" value="Infarto ou AVC antes dos 60 anos"><span class="opt-text">Infarto ou AVC antes dos 60 anos</span></label>
+      <label class="opt"><input type="checkbox" name="historico_familiar" value="Câncer"><span class="opt-text">Câncer</span></label>
+      <label class="opt"><input type="checkbox" name="historico_familiar" value="Osteoporose"><span class="opt-text">Osteoporose</span></label>
+      <label class="opt"><input type="checkbox" name="historico_familiar" value="Não sabe informar o histórico familiar"><span class="opt-text">Não sei informar</span></label>
+      <label class="opt"><input type="checkbox" name="historico_familiar" value="Nenhuma dessas na família"><span class="opt-text">Nenhuma dessas</span></label>
+    </div>
+  </div>
+
+<div class="nav">
     <button type="button" class="btn btn-prev">← Voltar</button>
     <button type="button" class="btn btn-next">Continuar →</button>
   </div>
@@ -1463,9 +1545,46 @@
 <div class="section" data-section="8">
   <div class="section-header">
     <div class="section-number">Seção 9 de 11</div>
-    <div class="section-title">Medicamentos, suplementos e alergias</div>
+    <div class="section-title">Medicamentos, suplementos e carências</div>
     <div class="section-desc">Liste tudo que você toma regularmente. Inclua vitaminas e suplementos.</div>
   </div>
+  <div class="field">
+    <label class="field-label">Algum exame de sangue já mostrou alguma dessas alterações em você?</label>
+    <span class="field-hint">Pode marcar mais de uma</span>
+    <div class="options grid-2">
+      <label class="opt"><input type="checkbox" name="carencias" value="Anemia"><span class="opt-text">Anemia</span></label>
+      <label class="opt"><input type="checkbox" name="carencias" value="Ferro ou ferritina baixa"><span class="opt-text">Ferro ou ferritina baixa</span></label>
+      <label class="opt"><input type="checkbox" name="carencias" value="Vitamina B12 baixa"><span class="opt-text">Vitamina B12 baixa</span></label>
+      <label class="opt"><input type="checkbox" name="carencias" value="Vitamina D baixa"><span class="opt-text">Vitamina D baixa</span></label>
+      <label class="opt"><input type="checkbox" name="carencias" value="Ácido fólico baixo"><span class="opt-text">Ácido fólico baixo</span></label>
+      <label class="opt"><input type="checkbox" name="carencias" value="Cálcio baixo"><span class="opt-text">Cálcio baixo</span></label>
+      <label class="opt"><input type="checkbox" name="carencias" value="Magnésio baixo"><span class="opt-text">Magnésio baixo</span></label>
+      <label class="opt"><input type="checkbox" name="carencias" value="Zinco baixo"><span class="opt-text">Zinco baixo</span></label>
+      <label class="opt"><input type="checkbox" name="carencias" value="Nenhuma alteração nos exames já feitos"><span class="opt-text">Já fiz e estava normal</span></label>
+      <label class="opt"><input type="checkbox" name="carencias" value="Nunca fez esses exames"><span class="opt-text">Nunca fiz esses exames</span></label>
+    </div>
+    <div class="cond-block" id="bloco_carencias_tratou" style="margin-top:0.75rem">
+      <label class="field-label">Você chegou a tratar?</label>
+      <div class="options">
+      <label class="opt"><input type="radio" name="carencias_tratou" value="Tratei e já terminou"><span class="opt-text">Tratei e já terminou</span></label>
+      <label class="opt"><input type="radio" name="carencias_tratou" value="Estou tratando agora"><span class="opt-text">Estou tratando agora</span></label>
+      <label class="opt"><input type="radio" name="carencias_tratou" value="Não cheguei a tratar"><span class="opt-text">Não cheguei a tratar</span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="field-label">Você já precisou tomar reposição na veia, no músculo ou no soro?</label>
+    <span class="field-hint">Por exemplo B12 injetável, ferro na veia, vitamina D em dose alta</span>
+    <div class="options">
+      <label class="opt"><input type="radio" name="reposicao_injetavel" value="Não, nunca"><span class="opt-text">Não, nunca</span></label>
+      <label class="opt"><input type="radio" name="reposicao_injetavel" value="Sim"><span class="opt-text">Sim</span></label>
+    </div>
+    <div class="cond-block" id="reposicao_detalhes" style="margin-top:0.75rem">
+      <input type="text" name="reposicao_injetavel_info" placeholder="Qual reposição e em que período?">
+    </div>
+  </div>
+
 
   <div class="field">
     <label class="field-label">Quais medicamentos você toma hoje?</label>
@@ -1718,6 +1837,13 @@
     return checked ? checked.value : '';
   }
 
+  // Verdadeiro se algum checkbox do grupo está marcado, ignorando as opções neutras.
+  function algumMarcadoExceto(nome, ignorar) {
+    const neutras = ignorar || [];
+    return Array.from(document.querySelectorAll('input[type="checkbox"][name="' + nome + '"]'))
+      .some(function (c) { return c.checked && neutras.indexOf(c.value) === -1; });
+  }
+
   function toggleBlock(id, shouldShow) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -1953,6 +2079,12 @@
     toggleBlock('testo_detalhes', getCheckedValue('uso_testo') === 'Sim');
     toggleBlock('alergia_alim_detalhe', getCheckedValue('alergia_alimento') === 'Sim');
     toggleBlock('alergia_med_detalhe', getCheckedValue('alergia_med') === 'Sim');
+
+    toggleBlock('bloco_cirurgia_detalhes', algumMarcadoExceto('cirurgias', ['Nenhuma, nunca fez cirurgia']));
+    toggleBlock('cirurgia_complicacao_detalhe', getCheckedValue('cirurgias_complicacao') === 'Sim');
+    toggleBlock('internacao_detalhes', getCheckedValue('internacao') === 'Sim');
+    toggleBlock('bloco_carencias_tratou', algumMarcadoExceto('carencias', ['Nenhuma alteração nos exames já feitos', 'Nunca fez esses exames']));
+    toggleBlock('reposicao_detalhes', getCheckedValue('reposicao_injetavel') === 'Sim');
 
     const infecVaginais = document.getElementById('diag_infec_vaginais');
     toggleBlock('bloco_infec_gineco', !!(infecVaginais && infecVaginais.checked));
