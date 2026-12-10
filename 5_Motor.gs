@@ -21,6 +21,15 @@ function _numero(v) {
 }
 
 function _derivados(dados) {
+  // A data de nascimento chega como texto dd/mm/aaaa quando vem do formulario,
+  // mas como objeto Date quando vem relida da planilha. Sem isso, a idade sai vazia
+  // e entra em branco no PDF sem dar erro nenhum.
+  if (dados && dados.data_nascimento instanceof Date) {
+    var _copia = {};
+    for (var _k in dados) { _copia[_k] = dados[_k]; }
+    _copia.data_nascimento = Utilities.formatDate(dados.data_nascimento, 'America/Sao_Paulo', 'dd/MM/yyyy');
+    dados = _copia;
+  }
   var d = dados || {};
   var out = {};
 
