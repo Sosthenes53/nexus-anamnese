@@ -166,3 +166,45 @@ function _limparArquivoTeste() {
   try { DriveApp.getFileById(id).setTrashed(true); Logger.log('apagado: ' + id); return 'apagado'; }
   catch (e) { Logger.log('nao apagou: ' + e.message); return 'erro: ' + e.message; }
 }
+
+function _testarDataNascimento() {
+  var base = { nome: 'Teste', sexo: 'Feminino', peso_atual: '70', altura: '1,65' };
+  var linhas = [];
+  var ok = 0, erro = 0;
+  function conferir(rotulo, dados, idadeEsperada) {
+    var der = _derivados(dados);
+    var bateu = String(der.idade) === String(idadeEsperada);
+    if (bateu) { ok++; } else { erro++; }
+    linhas.push((bateu ? 'OK  ' : 'ERRO') + ' | ' + rotulo + ' | idade=' + der.idade + ' | esperado=' + idadeEsperada);
+  }
+  var d1 = {}; for (var a in base) d1[a] = base[a]; d1.data_nascimento = '01/05/1990';
+  conferir('texto dd/mm/aaaa', d1, 36);
+  var d2 = {}; for (var b in base) d2[b] = base[b]; d2.data_nascimento = new Date(1990, 4, 1);
+  conferir('objeto Date', d2, 36);
+  var antes = d2.data_nascimento;
+  _derivados(d2);
+  linhas.push((d2.data_nascimento === antes ? 'OK  ' : 'ERRO') + ' | nao altera o objeto recebido');
+  if (d2.data_nascimento !== antes) erro++; else ok++;
+  // paciente real, relida da planilha, sem conversao manual
+  try {
+    var aba = SpreadsheetApp.openById(SHEET_ID).getSheetByName('Respostas Completas');
+    var vals = aba.getDataRange().getValues();
+    var cab = vals[0];
+    var linha = null;
+    for (var i = 1; i < vals.length; i++) { if (vals[i].join('|').toLowerCase().indexOf('luanafigueiredo') > -1) { linha = vals[i]; break; } }
+    if (linha) {
+      var d3 = {};
+      cab.forEach(function (c, k) { if (c) d3[String(c).trim()] = linha[k]; });
+      var der3 = _derivados(d3);
+      var bom = String(der3.idade) === '36';
+      if (bom) ok++; else erro++;
+      linhas.push((bom ? 'OK  ' : 'ERRO') + ' | paciente real da planilha | idade=' + der3.idade);
+      var p = _planoDeExames(d3);
+      linhas.push('      plano: ' + p.essenciais.length + ' essenciais');
+    } else {
+      linhas.push('--   | paciente nao encontrada na planilha');
+    }
+  } catch (e) { linhas.push('ERRO | planilha: ' + e.message); erro++; }
+  Logger.log('### ' + ok + ' certos, ' + erro + ' errados');
+  linhas.forEach(function (l) { Logger.log('### ' + l); });
+}
